@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Roots</title>
+<style>
+:root{--bg:#f6faf4;--card:#fff;--tx:#1d2b1f;--mut:#667a6a;--pri:#2e7d32;--pri-tx:#fff;--bd:#dfe9dc;--warn:#fff4d6;--warn-tx:#6b4e00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a14;--card:#1b261e;--tx:#e8f2ea;--mut:#9ab09e;--pri:#5fb865;--pri-tx:#0c1a0e;--bd:#2a3a2d;--warn:#3a3112;--warn-tx:#f3d98a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a14;--card:#1b261e;--tx:#e8f2ea;--mut:#9ab09e;--pri:#5fb865;--pri-tx:#0c1a0e;--bd:#2a3a2d;--warn:#3a3112;--warn-tx:#f3d98a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:8px 0}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.em{font-size:34px;width:46px;text-align:center}
+.nm{font-weight:600}.pr{color:var(--mut);font-size:14px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin:4px 0 8px}
+button{border:0;border-radius:10px;padding:12px 16px;background:var(--pri);color:var(--pri-tx);font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.sm{padding:6px 12px}
+.qty{display:flex;align-items:center;gap:8px}.qty b{min-width:34px;text-align:center}
+.qty button{width:34px;height:34px;padding:0;font-size:20px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:520px;margin:0 auto}
+.note{background:var(--warn);color:var(--warn-tx);border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}
+.tabs{display:flex;gap:8px;margin:8px 0}.tabs button{flex:1}
+.slip{border:2px dashed var(--pri)}.slip table{width:100%;border-collapse:collapse;font-size:14px}
+.slip td{padding:3px 0}.slip td:last-child{text-align:right}
+.tot{border-top:1px solid var(--bd);font-weight:700}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bd)}
+.out{opacity:.5}.c{text-align:center}.mut{color:var(--mut);font-size:13px}
+svg.qr{width:150px;height:150px;background:#fff;border-radius:6px;padding:6px}
+.sw{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px}.sw input{display:none}.sw .tr{width:40px;height:22px;border-radius:99px;background:#b33;position:relative;flex:none;transition:.2s}.sw .tr:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+.tr{background:var(--pri)}.sw input:checked+.tr:after{left:20px}.sw .sl{width:72px}
+.tabs button{font-size:14px;padding:10px 4px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+window.fbAuth={isAdmin:()=>false,email:()=>"",signIn:async()=>{throw 1},reset:async()=>{},out:async()=>{}};
+window.__impl={};window.__fbp=new Promise(r=>{window.__fbr=r});
+window.claude={use:async n=>{await window.__fbp;return window.__impl[n]||null}};
+setTimeout(()=>{if(!window.__impl.db&&!window.__fbErr)window.__fbErr="could not reach Firebase";window.__fbr()},8000);
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,collection,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyB9I5YjB9335bSlomq80fY57HcriM8_e2w",authDomain:"deep-roots-8561e.firebaseapp.com",projectId:"deep-roots-8561e",storageBucket:"deep-roots-8561e.firebasestorage.app",messagingSenderId:"447431356505",appId:"1:447431356505:web:4ea09d08ae2f3ca0d00148"};
+try{
+  const app=initializeApp(firebaseConfig),fs=getFirestore(app),au=getAuth(app);
+  await new Promise(r=>{const u=onAuthStateChanged(au,()=>{u();r()})});
+  if(!au.currentUser)await signInAnonymously(au);
+  const clean=d=>JSON.parse(JSON.stringify(d)),wS=s=>({exists:s.exists(),id:s.id,data:()=>s.data()}),wQ=s=>({docs:s.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),size:s.size});
+  const col=(c,cons=[])=>({where:(a,o,v)=>col(c,[...cons,where(a,o,v)]),onSnapshot:(cb,eb)=>onSnapshot(cons.length?query(collection(fs,c),...cons):collection(fs,c),s=>cb(wQ(s)),eb)});
+  window.__impl.db={doc:p=>({id:p.split("/").pop(),get:async()=>wS(await getDoc(doc(fs,p))),set:d=>setDoc(doc(fs,p),clean(d)),update:d=>updateDoc(doc(fs,p),clean(d)),onSnapshot:(cb,eb)=>onSnapshot(doc(fs,p),s=>cb(wS(s)),eb)}),collection:c=>col(c)};
+  window.__impl.user={isOwner:async()=>!!au.currentUser&&!au.currentUser.isAnonymous};
+  Object.assign(window.fbAuth,{isAdmin:()=>!!au.currentUser&&!au.currentUser.isAnonymous,email:()=>(au.currentUser&&au.currentUser.email)||"",signIn:(e,p)=>signInWithEmailAndPassword(au,e,p),reset:e=>sendPasswordResetEmail(au,e),out:async()=>{await signOut(au);await signInAnonymously(au)}});
+}catch(e){console.error(e);window.__fbErr=(e&&(e.code||e.message))||"connection error"}
+window.__impl.downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();return{status:"saved"}}};
+window.__fbr();
+</script>
+<script>
+const DEFAULTS=[
+{id:"pom",e:"🍎",n:"Pomegranate",p:200,u:"kg",t:"f",se:"Aug–Sep"},
+{id:"pap",e:"🍈",n:"Papaya",p:50,u:"kg",t:"f"},
+{id:"dra",e:"🐉",n:"Dragon fruit",p:150,u:"kg",t:"f",se:"Jul–Nov"},
+{id:"gua",e:"🍐",n:"Guava",p:60,u:"kg",t:"f"},
+{id:"mus",e:"🍈",n:"Muskmelon",p:40,u:"kg",t:"f"},
+{id:"tom",e:"🍅",n:"Tomato",p:30,u:"kg",t:"v"},
+{id:"bri",e:"🍆",n:"Brinjal",p:40,u:"kg",t:"v"},
+{id:"chi",e:"🌶️",n:"Chilli",p:60,u:"kg",t:"v"},
+{id:"cap",e:"🫑",n:"Capsicum",p:70,u:"kg",t:"v"},
+{id:"okr",e:"🥬",n:"Okra (Bhindi)",p:50,u:"kg",t:"v"}];
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let scr="home",at="orders",stock={},af="All",db=null,isOwner=false,shared=false,cfg={price:{},out:{}},orders=[],cart={},me=ls.get("me",null),view="shop",slip=null,adminMode=false;
+const thumb=i=>i.img?`<img src="${i.img}" style="width:46px;height:46px;object-fit:cover;border-radius:10px">`:i.e;
+const pf=i=>({n:i.n,p:i.p,u:i.u,t:i.t,se:i.se||"",img:i.img||"",soon:!!i.soon,e:i.e});
+const items=incl=>{const m={};DEFAULTS.forEach(i=>m[i.id]={...i,p:cfg.price[i.id]??i.p,se:(cfg.se||{})[i.id]??i.se});Object.keys(prods).forEach(k=>{const v=prods[k];m[k]={...(m[k]||{id:k,e:"🥬",t:"v",u:"kg"}),...(v.f||{}),id:k,del:!!v.del}});return Object.values(m).filter(i=>incl||!i.del).map(i=>({...i,out:!!stock[i.id]}))};
+const stepOf=id=>{const i=items().find(y=>y.id===id);return i&&i.u!=="kg"?1:.25};
+function toast(m,ok){const n=document.createElement("div");n.className="note";n.textContent=m;n.style.cssText="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;right:14px;z-index:30;box-shadow:0 2px 10px #0004"+(ok?";background:var(--pri);color:var(--pri-tx)":"");document.body.appendChild(n);setTimeout(()=>n.remove(),ok?2000:6000)}
+function rr(){if(form||(adminMode&&(at==="items"||at==="sales")))return;const a=document.activeElement;if(adminMode&&a&&app.contains(a)&&/INPUT|SELECT/.test(a.tagName))return;render()}
+const ymd=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())};let sd=ymd(Date.now());
+const fq=(q,u)=>u==="kg"?(q<1?Math.round(q*1000)+" g":(+q.toFixed(2))+" kg"):q+" "+u;
+const live=o=>(o.status||"New")!=="Cancelled";
+const areas=()=>String(S().areas||"").split("\n").map(l=>l.split(/[=:]/)).filter(a=>a[0].trim()).map(a=>({n:a[0].trim(),f:Number(a[1])||0}));
+const feeNow=t=>{const a=areas().find(x=>x.n===area),f=a?a.f:(Number(S().fee)||0);return Number(S().free)>0&&t>=Number(S().free)?0:f};
+function mergeExps(ex,xd){const lx=ls.get("exps",{}),ld=ls.get("expd",{});Object.keys(lx).forEach(k=>{if(!ex[k])ex[k]=lx[k]});Object.keys(ld).forEach(k=>xd[k]=1);exps=Object.values(ex).filter(e=>!xd[e.eid])}
+async function saveExp(note,amt,date){const ts=Date.now(),eid="x"+ts.toString(36),d={type:"exp",eid,ts,date,note,amt},lx=ls.get("exps",{});lx[eid]=d;ls.set("exps",lx);exps.push(d);if(shared){try{await db.doc("shop/exp_"+eid).set(d);toast("Expense saved ✓",1)}catch(e){toast("Saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"))}}else toast("Expense saved ✓",1);render()}
+async function delExp(eid){const ld=ls.get("expd",{});ld[eid]=1;ls.set("expd",ld);exps=exps.filter(e=>e.eid!==eid);if(shared){try{await db.doc("shop/expdel_"+eid).set({type:"expdel",eid,ts:Date.now()})}catch(e){}}render()}
+function csvOf(m){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',r=[["Date","Order","Customer","Phone","Items","Total","Paid","Status"].map(q).join(",")];
+  orders.filter(o=>ymd(o.ts).slice(0,7)===m).sort((a,b)=>a.ts-b.ts).forEach(o=>r.push([ymd(o.ts),o.id,o.name,o.phone,o.items.map(i=>i.n+" "+fq(i.q,i.u)).join("; "),o.total,o.paid?"Yes":"No",o.status||"New"].map(q).join(",")));
+  r.push("");r.push(["Expense date","Note","Amount"].map(q).join(","));exps.filter(e=>String(e.date).slice(0,7)===m).forEach(e=>r.push([e.date,e.note,e.amt].map(q).join(",")));return r.join("\n")}
+function salesHtml(){
+  const sum=a=>a.reduce((t,o)=>t+(o.total||0),0),pd=a=>a.filter(o=>o.paid),m=sd.slice(0,7);
+  const dayO=orders.filter(o=>live(o)&&ymd(o.ts)===sd),monO=orders.filter(o=>live(o)&&ymd(o.ts).slice(0,7)===m),monE=exps.filter(e=>String(e.date).slice(0,7)===m).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const exT=monE.reduce((t,e)=>t+(Number(e.amt)||0),0),days={};monO.forEach(o=>{const d=ymd(o.ts);(days[d]=days[d]||[]).push(o)});
+  const mn=new Date(sd+"T12:00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"}),box=(a,b)=>`<div class="grow">${a}<br><b>${b}</b></div>`;
+  return `<h2>📅 Pick a date</h2><div class="card"><input type="date" id="sd" value="${sd}" max="${ymd(Date.now())}"></div>
+  <div class="card"><div class="nm">${dstr(sd+"T12:00:00")}</div><div class="row" style="margin-top:6px">${box("Orders",dayO.length)}${box("Sales",money(sum(dayO)))}${box("Received",money(sum(pd(dayO))))}</div></div>
+  ${dayO.map(o=>`<div class="card"><div class="row"><div class="grow"><div class="nm">${esc(o.name)} · ${esc(o.phone)}</div><div class="mut">${o.items.map(i=>esc(i.n)+" "+fq(i.q,i.u)).join(", ")}</div><div class="mut">${esc(o.status||"New")} · ${o.paid?"Paid":"Not paid"}</div></div><b>${money(o.total)}</b></div></div>`).join("")||`<p class="sub">No orders on this date.</p>`}
+  <h2>📊 ${esc(mn)}</h2><div class="card"><div class="row">${box("Orders",monO.length)}${box("Sales",money(sum(monO)))}${box("Received",money(sum(pd(monO))))}</div><div class="row" style="margin-top:10px">${box("Expenses",money(exT))}${box("Profit (sales − expenses)",money(sum(monO)-exT))}</div><button class="alt sm" id="dl" style="margin-top:10px">⬇ Download this month (CSV)</button></div>
+  <div class="card"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr class="mut"><td>Day</td><td>Orders</td><td>Sales</td><td>Received</td></tr>${Object.keys(days).sort().reverse().map(d=>`<tr data-d="${d}" style="cursor:pointer;${d===sd?"font-weight:700":""}"><td style="padding:6px 0">${dstr(d+"T12:00:00")}</td><td>${days[d].length}</td><td>${money(sum(days[d]))}</td><td>${money(sum(pd(days[d])))}</td></tr>`).join("")||`<tr><td colspan="4" class="mut">No orders this month.</td></tr>`}</table></div>
+  <h2>💸 Expenses</h2><div class="card"><label>What did you spend on?</label><input id="xn" placeholder="e.g. Seeds, transport"><label>Amount (₹)</label><input id="xm" type="number" min="0"><label>Date</label><input id="xd" type="date" value="${sd}"><button id="xa" style="width:100%">Add expense</button></div>
+  ${monE.map(e=>`<div class="card row"><div class="grow"><div class="nm">${esc(e.note)}</div><div class="mut">${dstr(e.date+"T12:00:00")}</div></div><b>${money(e.amt)}</b><button class="alt sm" data-xd="${esc(e.eid)}">✖</button></div>`).join("")}`}
+function remLink(c){return "https://wa.me/91"+String(c.p).replace(/\D/g,"")+"?text="+encodeURIComponent(`Hello ${c.n}, a gentle reminder from Deep Roots: ${money(c.u)} is pending for your orders. Thank you! 🌱`)}
+function custHtml(){const g={};orders.filter(live).forEach(o=>{const c=g[o.phone]=g[o.phone]||{n:o.name,p:o.phone,a:"",c:0,t:0,u:0,l:0};c.c++;c.t+=o.total||0;if(!o.paid)c.u+=o.total||0;c.l=Math.max(c.l,o.ts);c.n=o.name;c.a=o.addr||c.a});
+  const L=Object.values(g).sort((a,b)=>b.t-a.t);
+  return `<h2>👥 Customers (${L.length})</h2>`+(L.map(c=>`<div class="card"><div class="nm">${esc(c.n)} · ${esc(c.p)}</div><div class="mut">${esc(c.a)}</div><div class="row" style="margin-top:6px"><div class="grow">Orders<br><b>${c.c}</b></div><div class="grow">Total spent<br><b>${money(c.t)}</b></div><div class="grow">Unpaid<br><b style="${c.u?"color:#c0392b":""}">${money(c.u)}</b></div></div><div class="mut">Last order: ${dstr(c.l)}</div>${c.u?`<a href="${remLink(c)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:7px 14px;border-radius:10px;background:#25D366;color:#073b17;font-weight:600;text-decoration:none">💬 Send payment reminder</a>`:""}</div>`).join("")||`<p class="sub">No customers yet.</p>`)}
+const S=()=>cfg.s||{};const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+const dstr=d=>new Date(d).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const tomorrow=()=>{const d=new Date(),c=Number(S().cut)||0;d.setDate(d.getDate()+(c>0&&d.getHours()>=c?2:1));return ymd(d.getTime())};
+
+async function init(){
+  render();
+  try{
+    const u=await claude.use("user");isOwner=u?(await u.isOwner()):false;
+    db=await claude.use("db");
+  }catch(e){db=null}
+  if(db){
+    shared=true;
+    const t=setTimeout(()=>{},10000);
+    try{
+      db.collection("shop").onSnapshot(s=>{clearTimeout(t);let c=null,cts=0;const st={},sts={},sp={};let nh="",nts=0,nq=null,qts=0;const ex={},xd={};s.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(x.type==="cfg"&&x.ts>cts){c=x;cts=x.ts}else if(x.type==="stk"&&x.ts>(sts[x.k]||0)){st[x.k]=!!x.out;sts[x.k]=x.ts}else if(x.type==="prod"&&x.ts>((sp[x.pid]||{}).ts||0))sp[x.pid]=x;else if(x.type==="pw"&&x.ts>nts){nts=x.ts;nh=x.h}else if(x.type==="rq"&&x.ts>qts){qts=x.ts;nq=x}else if(x.type==="exp")ex[x.eid]=x;else if(x.type==="expdel")xd[x.eid]=1});if(c)cfg={price:c.price||{},out:{},s:c.s,se:c.se};stock=st;pwH=nh;pwts=nts;rq=nq;mergeExps(ex,xd);const lp=ls.get("prods",{});Object.keys(lp).forEach(k=>{if(!sp[k]||lp[k].ts>sp[k].ts)sp[k]=lp[k]});prods=sp;rr()},()=>{});
+      
+      if(isOwner)db.collection("orders").onSnapshot(s=>{orders=apply(ingest(s.docs));rr()},()=>{});
+    }catch(e){shared=false}
+  }else{mergeExps({},{});prods=ls.get("prods",{});stock=ls.get("stock",{});cfg=ls.get("cfg",cfg);orders=ls.get("orders",[])}
+  subMine();render();
+}
+let unsubMine=null;
+function subMine(){if(!shared||!me||unsubMine)return;try{unsubMine=db.collection("orders").where("phone","==",me.phone).onSnapshot(s=>{const m=ls.get("mine",[]);ingest(s.docs).forEach(o=>{const x=m.find(y=>y.id===o.id);if(x){x.status=o.status;x.paid=o.paid;x.rating=o.rating;x.fb=o.fb;x.weekly=o.weekly}else m.unshift(o)});m.sort((a,b)=>b.ts-a.ts);ls.set("mine",m);if(view==="orders")render()},()=>{})}catch(e){}}
+function sig(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return()=>(h=(h*1664525+1013904223)>>>0)/4294967296}
+function qr(id){
+  const r=sig(id),N=21;let s=`<svg class="qr" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="#fff"/>`;
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#000"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#000"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!f&&r()>.5)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  return s+fin(0,0)+fin(14,0)+fin(0,14)+"</svg>";
+}
+function payBlock(o){
+ if(o.paid)return `<div class="c"><b>✅ Paid. Thank you!</b></div>`;
+ const u=S().upi;
+ if(u&&window.qrcode){try{const q=qrcode(0,"M");q.addData(`upi://pay?pa=${u}&pn=${encodeURIComponent(S().pn||"Deep Roots")}&am=${o.total}&cu=INR&tn=${o.id}`);q.make();return `<div class="c"><div style="display:inline-block;background:#fff;padding:8px;border-radius:6px;width:170px">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div class="mut">Scan with any UPI app · ${esc(u)}<br>Amount: ${money(o.total)}</div></div>`}catch(e){}}
+ return `<div class="c">${qr(o.id)}<div class="mut">Sample QR · the shop will share payment details</div></div>`}
+function summary(){const pk=orders.filter(o=>!["Delivered","Cancelled"].includes(o.status||"New")),t={};pk.forEach(o=>o.items.forEach(i=>{t[i.n]=(t[i.n]||0)+i.q}));const tq=Object.values(t).reduce((a,b)=>a+b,0);const k=Object.keys(t);return `<h2>📦 Summary</h2><div class="card"><div class="row"><div class="grow">Orders received<br><b>${orders.length}</b></div><div class="grow">To pack<br><b>${pk.length}</b></div><div class="grow">Total quantity<br><b>${tq} kg</b></div></div><div class="mut" style="border-top:1px solid var(--bd);margin-top:10px;padding-top:8px">To pack, by item</div>${k.length?k.map(n=>`${esc(n)}: <b>${t[n]} kg</b>`).join("<br>"):"<span class=\"mut\">Nothing left to pack</span>"}</div>`}
+function banner(){return shared?"":`<div class="note">Offline mode: orders are saved on this device only.${window.__fbErr?" ("+esc(window.__fbErr)+")":""}</div>`}
+function render(){
+  if(adminMode)return renderAdmin();
+  if(!me){if(scr==="home")return renderHome();if(scr==="choose")return renderChoose();if(scr==="adm")return renderAdminLogin();if(scr==="forgot")return renderForgot();return renderLogin()}
+  if(slip)return renderSlip(slip);
+  if(view==="orders")return renderMine();
+  renderShop();
+}
+const DEF_ABOUT="Deep Roots is a small family farm that grows seasonal fruits and vegetables the natural way, with no chemical fertilisers and no pesticides. Every harvest is picked fresh and brought straight to your door, so you get real taste and real health, directly from the farmer.";
+function renderHome(){
+  app.innerHTML=`<div class="row" style="padding:4px 0 10px"><div class="grow nm" style="font-size:18px">🌱 Deep Roots</div><button id="lg" class="sm">Login</button></div><div class="c" style="padding:28px 6px 8px"><div style="font-size:40px;letter-spacing:5px">🍅🥕🍆🍎🥭</div><h1 style="font-size:30px;line-height:1.2;margin:12px 0 6px">Natural farming,<br>healthy living</h1><p class="sub" style="font-size:16px;max-width:320px;margin:0 auto 14px">Straight from our farm to your home</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${["🌿 Zero chemicals","🚫 Pesticide free","🚚 At your doorstep"].map(t=>`<span class="badge" style="padding:6px 12px;font-size:14px">${t}</span>`).join("")}</div><button id="lg2" style="margin-top:22px;padding:13px 40px;font-size:17px">Order fresh produce</button></div><h2>About our farm</h2><div class="card" style="line-height:1.55">${esc(S().about||DEF_ABOUT)}</div><div class="card row"><div class="em">🌿</div><div class="grow"><div class="nm">Grown naturally</div><div class="pr">No chemical fertilisers, no pesticides.</div></div></div><div class="card row"><div class="em">🧺</div><div class="grow"><div class="nm">Fresh from the farm</div><div class="pr">Seasonal fruits and vegetables, picked for your order.</div></div></div><div class="card row"><div class="em">🚚</div><div class="grow"><div class="nm">At your doorstep</div><div class="pr">Choose your delivery date and time slot.</div></div></div><p class="c mut" style="margin:18px 0">Your local farmer · seasonal fresh fruits and vegetables</p>`;
+  $("#lg").onclick=$("#lg2").onclick=()=>{scr="choose";render()};
+}
+function renderChoose(){
+  app.innerHTML=`<button class="alt sm" id="bk0">← Back</button><div class="c" style="margin:40px 0 20px"><h1>Login as</h1></div><button id="c1" style="width:100%;padding:18px;margin:8px 0;font-size:18px">🙋 Customer</button><button id="c2" class="alt" style="width:100%;padding:18px;margin:8px 0;font-size:18px">🧑‍🌾 Admin</button>`;
+  $("#bk0").onclick=()=>{scr="home";render()};
+  $("#c1").onclick=()=>{amode="login";scr="cust";render()};
+  $("#c2").onclick=()=>{scr="adm";render()};
+}
+let ov=ls.get("ov",{}),rq=null,area="",exps=[],pend={},prods={},form=null,pwH="",pwts=0,accts=ls.get("accts",{}),amode="login";
+function ingest(docs){const os={},ev=[];docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()||{}));if(x.type==="ev")ev.push(x);else if(x.id)os[x.id]=x});ev.sort((a,b)=>a.ts-b.ts).forEach(e=>{const o=os[e.oid];if(o){if(e.status)o.status=e.status;if(e.paid!==undefined)o.paid=e.paid;if(e.rating)o.rating=e.rating;if(e.fb!==undefined)o.fb=e.fb;if(e.weekly!==undefined)o.weekly=e.weekly}});return Object.values(os).sort((a,b)=>b.ts-a.ts)}
+function apply(l){const r=l.map(o=>{const v=ov[o.id];if(v){if(Object.keys(v).every(k=>o[k]===v[k]))delete ov[o.id];else Object.assign(o,v)}return o});ls.set("ov",ov);return r}
+async function nextWeekly(o){const d=new Date(o.date+"T12:00:00");d.setDate(d.getDate()+7);const n={...o,id:"FB"+Date.now().toString(36).toUpperCase(),ts:Date.now(),date:ymd(d.getTime()),status:"New",paid:false};delete n.rating;delete n.fb;orders.unshift(n);if(shared){try{await db.doc("orders/"+n.id).set(n);toast("Next week's order created ✓",1)}catch(e){toast("Could not create next weekly order")}}else ls.set("orders",orders)}
+async function setOrd(id,patch){const o=orders.find(x=>x.id===id);if(!o)return;const old={};Object.keys(patch).forEach(k=>old[k]=o[k]);if(patch.status==="Delivered"&&old.status!=="Delivered"&&o.weekly)nextWeekly(o);Object.assign(o,patch);ov[id]={...(ov[id]||{}),...patch};render();
+  if(!shared){delete ov[id];ls.set("orders",orders);toast("Saved ✓",1);return}
+  try{const ts=Date.now();await db.doc("orders/"+id+"_e"+ts).set({type:"ev",oid:id,phone:o.phone,ts,...patch});toast("Saved ✓",1)}catch(e){ls.set("ov",ov);toast("Saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"))}}
+function waLink(o){const st=o.status||"New",it=o.items.map(i=>i.n+" "+i.q+" "+i.u).join(", ");
+  const msg=st==="Delivered"?`Hello ${o.name}, your Deep Roots order ${o.id} has been delivered. Thank you! 🌱`:st==="Packed"?`Hello ${o.name}, your Deep Roots order ${o.id} is packed and will be delivered on ${dstr(o.date)}, ${o.slot}. 🥬`:`Hello ${o.name}, we received your Deep Roots order ${o.id} (${it}). Total ${money(o.total)}. Delivery: ${dstr(o.date)}, ${o.slot}. Thank you! 🌱`;
+  return "https://wa.me/91"+String(o.phone).replace(/\D/g,"")+"?text="+encodeURIComponent(msg)}
+function waShop(o){const it=o.items.map(i=>i.n+" "+i.q+" "+i.u).join(", ");return "https://wa.me/91"+String(S().wa).replace(/\D/g,"")+"?text="+encodeURIComponent(`New order ${o.id} from ${o.name} (${o.phone}): ${it}. Total ${money(o.total)}. Delivery: ${dstr(o.date)}, ${o.slot}.${o.remark?" Remarks: "+o.remark:""}`)}
+async function readImg(file){try{const bm=await createImageBitmap(file),k=Math.min(1,260/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)}catch(e){}return readImg2(file)}
+async function hashPw(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("deeproots:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return "p:"+p}}
+async function pwOk(p){const l=ls.get("pwl",{h:"",ts:0}),cur=l.ts>pwts?l.h:pwH;return (await hashPw(p))===(cur||await hashPw("1234"))}
+async function pwSave(p){const ts=Date.now(),h=await hashPw(p);ls.set("pwl",{h,ts});if(!shared)return true;try{await db.doc("shop/pw_"+ts).set({type:"pw",ts,h});return true}catch(e){toast("Saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"));return false}}
+function rqNow(){const l=ls.get("rql",null);return l&&(!rq||l.ts>rq.ts)?l:rq}
+async function rqSave(q,ans){const ts=Date.now(),a=await hashPw(ans.trim().toLowerCase()),d={type:"rq",ts,q,a};ls.set("rql",d);if(!shared)return true;try{await db.doc("shop/rq_"+ts).set(d);return true}catch(e){toast("Saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"));return false}}
+function renderForgot(){
+  app.innerHTML=`<button class="alt sm" id="bk0">← Back</button><h1>🔑 Reset password</h1><div class="card"><p class="sub">Enter your admin email. We will send you a link to set a new password.</p><label>Email</label><input id="em" type="email"><button id="go" style="width:100%">Send reset link</button><p id="er" class="mut"></p></div>`;
+  $("#bk0").onclick=()=>{scr="adm";render()};
+  $("#go").onclick=async()=>{const e=$("#em").value.trim();if(!e){$("#er").textContent="Please enter your email.";return}try{await fbAuth.reset(e)}catch(x){}$("#er").textContent="If that email belongs to the admin account, a reset link has been sent. Check your inbox and spam folder."};
+}
+function readImg2(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>res("");im.src=r.result};r.onerror=()=>res("");r.readAsDataURL(file)})}
+async function saveProd(pid,f,del){const ts=Date.now(),doc={type:"prod",pid,ts,del:!!del,f};prods[pid]=doc;ls.set("prods",prods);
+  if(!shared){toast("Saved ✓",1);return}
+  try{await db.doc("shop/prod_"+pid+"_"+ts).set(doc);toast("Saved ✓",1)}catch(e){toast("Saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"))}}
+function renderForm(){
+  const f=form,op=(v,on)=>`<option value="${v}" ${on?"selected":""}>`;
+  app.innerHTML=`<button class="alt sm" id="fc">← Cancel</button><h1>${f.edit?"✏️ Edit item":"➕ Add new item"}</h1><div class="card"><label>Item name</label><input id="fn" value="${esc(f.n)}" placeholder="e.g. Banana"><label>Type</label><select id="ft">${op("f",f.t==="f")}Fruit</option>${op("v",f.t==="v")}Vegetable</option></select><label>Price (₹)</label><input id="fp" type="number" min="0" value="${f.p}"><label>Sold per</label><select id="fu">${["kg","dozen","piece","bunch"].map(u=>`<option ${f.u===u?"selected":""}>${u}</option>`).join("")}</select><label>Season (optional)</label><input id="fs" value="${esc(f.se)}" placeholder="e.g. Aug–Sep"><label>Availability</label><select id="fa">${op("0",!f.soon)}Available now</option>${op("1",f.soon)}Coming soon</option></select><label>Photo (optional)</label><label for="fi" style="display:block;text-align:center;padding:14px;border:2px dashed var(--pri);border-radius:10px;color:var(--pri);font-weight:600;cursor:pointer;margin:4px 0 8px">📷 Tap here to add or change photo</label><input id="fi" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"><div id="pv" class="mut">${f.img?`<img src="${f.img}" style="width:90px;height:90px;object-fit:cover;border-radius:12px">`:""}</div><button id="fsv" style="width:100%;margin-top:8px">Save item</button>${f.edit?`<button id="frm" class="alt" style="width:100%;margin-top:8px;color:#c0392b;border-color:#c0392b">🗑 Remove item</button>`:""}</div>`;
+  $("#fc").onclick=()=>{form=null;render()};
+  ["fn","fp","fs"].forEach(k=>$("#"+k).oninput=()=>{f[{fn:"n",fp:"p",fs:"se"}[k]]=$("#"+k).value});
+  ["ft","fu","fa"].forEach(k=>$("#"+k).onchange=()=>{const v=$("#"+k).value;if(k==="ft")f.t=v;if(k==="fu")f.u=v;if(k==="fa")f.soon=v==="1"});
+  $("#fi").onchange=async e=>{const fl=e.target.files[0];if(!fl)return;$("#pv").textContent="Processing photo…";const d=await readImg(fl);if(!d){toast("Could not read that image");return}f.img=d;$("#pv").innerHTML=`<img src="${d}" style="width:90px;height:90px;object-fit:cover;border-radius:12px"><div>Photo added ✓</div>`};
+  $("#fsv").onclick=async()=>{const n=$("#fn").value.trim();if(!n){toast("Please enter the item name");return}const t=$("#ft").value;await saveProd(f.id||"c"+Date.now().toString(36),{n,t,p:Number($("#fp").value)||0,u:$("#fu").value,se:$("#fs").value.trim(),soon:$("#fa").value==="1",img:f.img||"",e:f.e||(t==="f"?"🍓":"🥬")});form=null;render()};
+  const rm=$("#frm");if(rm)rm.onclick=async()=>{if(!f.arm){f.arm=1;rm.textContent="Tap again to confirm removal";return}await saveProd(f.id,pf(f),true);form=null;render()};
+}
+let unsubAdm=null;
+function subAdmin(){if(!shared||unsubAdm)return;try{unsubAdm=db.collection("orders").onSnapshot(s=>{orders=apply(ingest(s.docs));rr()},()=>{})}catch(e){}}
+function renderAdminLogin(){
+  const cur=window.fbAuth&&fbAuth.isAdmin();
+  app.innerHTML=`<button class="alt sm" id="bk0">← Back</button><h1>🧑‍🌾 Admin login</h1>${banner()}${cur?`<div class="card"><p class="sub">Signed in as ${esc(fbAuth.email())}</p><button id="go2" style="width:100%">Continue to admin</button></div>`:`<p class="sub">Sign in with your admin email and password.</p><div class="card"><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button id="go" style="width:100%">Login</button><p id="er" class="mut"></p></div><p class="c"><button class="alt sm" id="fg">Forgot password?</button></p>`}`;
+  $("#bk0").onclick=()=>{scr="choose";render()};
+  const enter=()=>{adminMode=true;at="orders";isOwner=true;subAdmin();render()};
+  if(cur){$("#go2").onclick=enter;return}
+  const go=async()=>{$("#go").disabled=true;try{await fbAuth.signIn($("#em").value.trim(),$("#pw").value);enter()}catch(e){$("#er").textContent="Wrong email or password.";$("#go").disabled=false}};
+  $("#go").onclick=go;$("#fg").onclick=()=>{scr="forgot";render()};$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+async function findAcct(p){if(accts[p])return accts[p];if(shared){try{const sn=await db.doc("orders/acct_"+p).get();if(sn.exists){const d=JSON.parse(JSON.stringify(sn.data()));accts[p]=d;ls.set("accts",accts);return d}}catch(e){}}return null}
+async function makeAcct(a){const doc={type:"acct",phone:a.phone,name:a.name,addr:a.addr,ts:Date.now()};accts[a.phone]=doc;ls.set("accts",accts);if(shared){try{await db.doc("orders/acct_"+a.phone).set(doc)}catch(e){toast("Account saved on this phone only. Server refused: "+((e&&(e.code||e.message))||"error"))}}}
+function renderLogin(){
+  const cr=amode==="new";
+  app.innerHTML=`<button class="alt sm" id="bk0">\u2190 Back</button><h1>\ud83d\ude4b ${cr?"Create account":"Customer login"}</h1><p class="sub">${cr?"Set up your account once. Next time just log in with your phone number.":"Enter the phone number you registered with."}</p>${banner()}
+  <div class="card">${cr?`<label>Your name</label><input id="nm" placeholder="e.g. Ramesh" autocomplete="name"><label>Delivery address</label><textarea id="ad" rows="2" placeholder="House no, street, area"></textarea>`:""}<label>Phone number</label><input id="ph" inputmode="tel" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel">
+  <button id="go" style="width:100%">${cr?"Create account":"Login"}</button><p id="er" class="mut"></p></div>
+  <p class="c mut">${cr?"Already have an account?":"New here?"} <button class="alt sm" id="sw">${cr?"Login":"Create account"}</button></p>`;
+  const er=m=>{$("#er").textContent=m;$("#go").disabled=false};
+  $("#go").onclick=async()=>{const p=$("#ph").value.replace(/\D/g,"");
+    if(p.length!==10){er("Please enter a valid 10-digit phone number.");return}
+    $("#go").disabled=true;
+    if(cr){const n=$("#nm").value.trim(),ad=$("#ad").value.trim();
+      if(!n||!ad){er("Please enter your name and delivery address.");return}
+      if(await findAcct(p)){er("An account with this number already exists. Please log in.");return}
+      await makeAcct({phone:p,name:n,addr:ad});me={name:n,phone:p,addr:ad}}
+    else{const a=await findAcct(p);if(!a){er("No account found for this number. Please create an account first.");return}
+      me={name:a.name,phone:p,addr:a.addr||""}}
+    ls.set("me",me);subMine();render()};
+  $("#sw").onclick=()=>{amode=cr?"login":"new";render()};
+  $("#bk0").onclick=()=>{scr="choose";render()};
+}
+function renderShop(){
+  const its=items(),grp=(t,h)=>`<h2>${h}</h2>`+its.filter(i=>i.t===t).map(i=>`<div class="card row ${i.out||i.soon?"out":""}"><div class="em">${thumb(i)}</div><div class="grow"><div class="nm">${i.n}</div><div class="pr">${money(i.p)} / ${i.u}${i.soon?" · Coming soon":i.out?" · Out of stock":""}</div>${i.se?`<div class="pr">📅 Season: ${esc(i.se)}</div>`:""}</div>
+  ${i.out||i.soon?"":`<div class="qty"><button class="alt" data-m="${i.id}">−</button><b style="min-width:58px">${cart[i.id]?fq(cart[i.id],i.u):0}</b><button data-p="${i.id}">+</button></div>`}</div>`).join("");
+  const cnt=Object.values(cart).reduce((a,b)=>a+b,0),tot=its.reduce((a,i)=>a+(cart[i.id]||0)*i.p,0),mn=Number(S().min)||0,fee=feeNow(tot),low=cnt&&tot<mn,noarea=areas().length&&!area;
+  app.innerHTML=`<div class="row"><div class="grow"><h1>Hi, ${esc(me.name)} 👋</h1><p class="sub">Choose what you'd like</p></div><button class="alt sm" id="my">My orders</button></div>${banner()}
+  ${S().offer?`<div class="note" style="background:var(--pri);color:var(--pri-tx);font-weight:600">${esc(S().offer)}</div>`:""}${grp("f","🍓 Fruits")}${grp("v","🥕 Vegetables")}
+  <h2>Delivery</h2><div class="card"><label>Delivery date</label><input type="date" id="dd" min="${tomorrow()}" value="${tomorrow()}">
+  ${S().cut>0?`<div class="mut">Orders for tomorrow close at ${S().cut>12?S().cut-12+" pm":S().cut+" am"}.</div>`:""}<label>Time slot</label><select id="sl"><option>Morning (7–10 am)</option><option>Afternoon (12–3 pm)</option><option>Evening (5–8 pm)</option></select>
+  ${areas().length?`<label>Delivery area</label><select id="ar"><option value="">Choose your area…</option>${areas().map(a=>`<option ${a.n===area?"selected":""}>${esc(a.n)}</option>`).join("")}</select>`:""}<label>Remarks (optional)</label><textarea id="rm" rows="2" placeholder="e.g. Ripe papaya please, call before arriving"></textarea><label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="wk" style="width:auto;margin:0"> 🔁 Repeat this order every week</label></div>
+  <div class="bar"><div class="in">${cnt&&(fee||mn)?`<div class="mut c" style="margin-bottom:6px">Items ${money(tot)}${fee?` + delivery ${money(fee)}`:""}${mn?` · minimum ${money(mn)}`:""}</div>`:""}<button id="ord" style="width:100%" ${cnt&&!low&&!noarea?"":"disabled"}>${!cnt?"Add items to order":low?`Add ${money(mn-tot)} more to order`:noarea?"Choose your delivery area above":`Place order · ${money(tot+fee)}`}</button></div></div>
+  <p class="c"><button class="alt sm" id="out">Log out</button></p>`;
+  app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cart[b.dataset.p]=(cart[b.dataset.p]||0)+stepOf(b.dataset.p);keep();render()});
+  app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const k=b.dataset.m;cart[k]=Math.max(0,(cart[k]||0)-stepOf(k));if(!cart[k])delete cart[k];keep();render()});
+  $("#my").onclick=()=>{view="orders";render()};
+  $("#out").onclick=()=>{me=null;cart={};ls.set("me",null);if(unsubMine)unsubMine();unsubMine=null;scr="home";render()};
+  $("#ord").onclick=place;
+  const f=ls.get("form",{});if(f.dd&&f.dd>=tomorrow())$("#dd").value=f.dd;if(f.sl)$("#sl").value=f.sl;if(f.rm)$("#rm").value=f.rm;if(f.wk)$("#wk").checked=true;
+  ["dd","sl","rm","wk"].forEach(k=>$("#"+k).oninput=keep);const ar=$("#ar");if(ar)ar.onchange=()=>{area=ar.value;keep();render()};
+}
+function keep(){const g=k=>$("#"+k)?$("#"+k).value:"";if($("#dd"))ls.set("form",{dd:g("dd"),sl:g("sl"),rm:g("rm"),wk:!!($("#wk")&&$("#wk").checked)})}
+async function place(){
+  keep();const its=items().filter(i=>cart[i.id]);if(!its.length)return;
+  if(areas().length&&!area){toast("Please choose your delivery area");return}
+  if(($("#dd").value||"")<tomorrow()){toast("Orders for that date are closed. Please pick a later date.");return}
+  const t0=its.reduce((a,i)=>a+cart[i.id]*i.p,0),f0=feeNow(t0);
+  const id="FB"+Date.now().toString(36).toUpperCase();
+  const o={id,name:me.name,phone:me.phone,ts:Date.now(),date:$("#dd").value||tomorrow(),slot:$("#sl").value,remark:$("#rm").value.trim(),addr:me.addr||"",status:"New",
+    items:its.map(i=>({n:i.n,q:cart[i.id],p:i.p,u:i.u})),fee:f0,area,weekly:!!($("#wk")&&$("#wk").checked),paid:false,total:t0+f0};
+  const b=$("#ord");b.disabled=true;b.textContent="Placing…";
+  try{
+    if(shared)await db.doc("orders/"+id).set(o);
+    else{orders.unshift(o);ls.set("orders",orders)}
+    const mine=ls.get("mine",[]);if(!mine.find(y=>y.id===o.id))mine.unshift(o);ls.set("mine",mine.slice(0,30));
+    cart={};slip=o;render();
+  }catch(e){b.disabled=false;b.textContent="Couldn't place order. Tap to retry"}
+}
+function slipHtml(o){return `<div class="card slip" id="slip_${esc(o.id)}"><div class="c"><b style="font-size:18px">🌱 Deep Roots</b><div class="mut">Order slip · ${esc(o.id)} · <span class="badge">${esc(o.status||"New")}</span>${o.weekly?" · 🔁 Weekly":""}</div></div>
+<p class="mut" style="margin:8px 0">${esc(o.name)} · ${esc(o.phone)}<br>Ordered ${new Date(o.ts).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>
+<table>${o.items.map(i=>`<tr><td>${esc(i.n)} (${fq(i.q,i.u)} × ${money(i.p)})</td><td>${money(i.q*i.p)}</td></tr>`).join("")}
+${o.fee?`<tr><td>Delivery charge</td><td>${money(o.fee)}</td></tr>`:""}<tr class="tot"><td>Total to pay</td><td>${money(o.total)}</td></tr></table>
+<p><b>Delivery:</b> ${dstr(o.date)}, ${esc(o.slot)}</p>${o.addr?`<p><b>Address:</b> ${esc(o.addr)}</p>`:""}${o.remark?`<p><b>Remarks:</b> ${esc(o.remark)}</p>`:""}
+${payBlock(o)}</div>`}
+function renderSlip(o){
+  app.innerHTML=`<h1>✅ Order placed!</h1><p class="sub">Please keep this slip. Take a screenshot to save it.</p>${slipHtml(o)}<button class="alt" id="sv0" style="width:100%;margin:8px 0">📥 Save / share slip</button>${S().wa?`<a href="${waShop(o)}" target="_blank" rel="noopener" style="display:block;text-align:center;margin:10px 0;padding:12px;border-radius:10px;background:#25D366;color:#073b17;font-weight:600;text-decoration:none">📲 Send this order to the shop on WhatsApp</a>`:""}<button id="bk" style="width:100%">Back to shop</button>`;
+  $("#bk").onclick=()=>{slip=null;view="shop";render()};$("#sv0").onclick=()=>saveSlip(o.id);
+}
+async function custEv(id,patch){const m=ls.get("mine",[]),x=m.find(y=>y.id===id);if(x)Object.assign(x,patch);ls.set("mine",m);
+  if(shared){try{const ts=Date.now();await db.doc("orders/"+id+"_e"+ts).set({type:"ev",oid:id,phone:me.phone,ts,...patch});toast("Done ✓",1)}catch(e){toast("Could not save: "+((e&&(e.code||e.message))||"error"))}}
+  else{const os=ls.get("orders",[]),o=os.find(y=>y.id===id);if(o){Object.assign(o,patch);ls.set("orders",os);orders=os}}render()}
+async function saveSlip(id){const el=document.getElementById("slip_"+id),fail=()=>toast("Please take a screenshot of the slip.");if(!el||!window.html2canvas){fail();return}
+  try{const c=await html2canvas(el,{backgroundColor:null,scale:2}),bl=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([bl],"deep-roots-"+id+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    const dl=await claude.use("downloads");if(dl){await dl.save({filename:f.name,data:bl});toast("Slip saved ✓",1)}else fail()}catch(e){fail()}}
+function mineBtns(o,k){const st=o.status||"New";let h=`<div style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px"><button class="alt sm" data-re="${k}">🔁 Order again</button><button class="alt sm" data-sv2="${esc(o.id)}">📥 Save slip</button>`;
+  if(st==="New")h+=`<button class="alt sm" data-ed2="${k}">✏️ Edit</button><button class="alt sm" data-cx="${esc(o.id)}" style="color:#c0392b;border-color:#c0392b">✖ Cancel order</button>`;
+  if(o.weekly&&st!=="Cancelled")h+=`<button class="alt sm" data-sw="${esc(o.id)}">⏹ Stop weekly repeat</button>`;
+  h+="</div>";
+  if(st==="Delivered")h+=o.rating?`<p>Your rating: ${"⭐".repeat(o.rating)}</p>`:`<div class="card"><div class="nm">How was this order?</div><input id="fb_${esc(o.id)}" placeholder="Any feedback? (optional)"><div style="display:flex;gap:6px;flex-wrap:wrap">${[1,2,3,4,5].map(n=>`<button class="alt sm" data-rt="${esc(o.id)}|${n}">${n}⭐</button>`).join("")}</div></div>`;
+  return h}
+function renderMine(){
+  const m=ls.get("mine",[]).filter((o,i,a)=>o.phone===me.phone&&a.findIndex(y=>y.id===o.id)===i);
+  app.innerHTML=`<div class="row"><div class="grow"><h1>My orders</h1></div><button class="alt sm" id="bk">Back</button></div>${m.length?m.map((o,k)=>slipHtml(o)+mineBtns(o,k)).join(""):`<p class="sub">No orders yet.</p>`}`;
+  $("#bk").onclick=()=>{view="shop";render()};
+  app.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>custEv(b.dataset.cx,{status:"Cancelled"}));
+  app.querySelectorAll("[data-ed2]").forEach(b=>b.onclick=()=>{const o=m[b.dataset.ed2];cart={};const its=items();o.items.forEach(x=>{const i=its.find(y=>y.n===x.n);if(i&&!i.out)cart[i.id]=x.q});view="shop";custEv(o.id,{status:"Cancelled"})});
+  app.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>custEv(b.dataset.sw,{weekly:false}));
+  app.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{const [id,n]=b.dataset.rt.split("|");custEv(id,{rating:Number(n),fb:(($("#fb_"+id)||{}).value||"").trim()})});
+  app.querySelectorAll("[data-sv2]").forEach(b=>b.onclick=()=>saveSlip(b.dataset.sv2));
+
+  app.querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=m[b.dataset.re];cart={};const its=items();o.items.forEach(x=>{const i=its.find(y=>y.n===x.n);if(i&&!i.out)cart[i.id]=x.q});view="shop";render()});
+}
+function renderAdmin(){
+  if(form)return renderForm();
+  const its=items(),list=orders.filter(o=>af==="All"||(o.status||"New")===af);
+  app.innerHTML=`<div class="row"><div class="grow"><h1>🧑‍🌾 Admin</h1><p class="sub">${orders.length} order(s) · ${shared?"shared":"demo"} · ${isOwner?"owner":"not owner"} · v16</p></div><button class="alt sm" id="bk">Exit</button></div>${banner()}
+  <div class="tabs"><button class="${at==="orders"?"":"alt"}" data-at="orders">📋 Orders</button><button class="${at==="items"?"":"alt"}" data-at="items">🥕 Items</button><button class="${at==="sales"?"":"alt"}" data-at="sales">💰 Sales</button><button class="${at==="customers"?"":"alt"}" data-at="customers">👥 Customers</button></div><div ${at==="orders"?"":"hidden"}>${summary()}<h2>Orders</h2><div class="tabs">${["All","New","Packed","Delivered","Cancelled"].map(f=>`<button class="sm ${af===f?"":"alt"}" data-f="${f}">${f}</button>`).join("")}</div>${list.length?list.map(o=>`<div class="card"><div class="row"><div class="grow"><div class="nm">${esc(o.name)} · ${esc(o.phone)}</div><div class="mut">${new Date(o.ts).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · ${esc(o.id)}</div></div><b>${money(o.total)}</b></div>
+  <div style="margin:6px 0">${o.items.map(i=>`${esc(i.n)} × ${fq(i.q,i.u)}`).join("<br>")}</div>
+  <div><b>Deliver:</b> ${dstr(o.date)}, ${esc(o.slot)}</div>${o.addr?`<div><b>Address:</b> ${esc(o.addr)}</div>`:""}${o.area?`<div><b>Area:</b> ${esc(o.area)}</div>`:""}${o.weekly?`<div>🔁 Weekly order</div>`:""}${o.rating?`<div>${"⭐".repeat(o.rating)} ${esc(o.fb||"")}</div>`:""}${o.remark?`<div><b>Remark:</b> ${esc(o.remark)}</div>`:""}
+  <button class="sm ${o.paid?"":"alt"}" data-pd="${esc(o.id)}" style="margin-right:8px">${o.paid?"✅ Paid":"Mark paid"}</button><select data-st="${esc(o.id)}" style="width:auto">${["New","Packed","Delivered","Cancelled"].map(s=>`<option ${(pend[o.id]||o.status||"New")===s?"selected":""}>${s}</option>`).join("")}</select>${pend[o.id]&&pend[o.id]!==(o.status||"New")?`<button class="sm" data-sv="${esc(o.id)}" style="margin-left:8px">Save</button>`:""}<div style="margin-top:8px"><a href="${waLink(o)}" target="_blank" rel="noopener" style="display:inline-block;padding:7px 14px;border-radius:10px;background:#25D366;color:#073b17;font-weight:600;text-decoration:none">💬 Message customer on WhatsApp</a></div></div>`).join(""):`<p class="sub">No orders yet.</p>`}
+  </div><div ${at==="items"?"":"hidden"}><h2>Shop settings</h2><div class="card"><label>Your UPI ID (makes a real payment QR)</label><input data-s="upi" value="${esc(S().upi)}" placeholder="yourname@upi"><label>Name shown to payer</label><input data-s="pn" value="${esc(S().pn)}" placeholder="Deep Roots"><label>Minimum order (₹)</label><input data-s="min" type="number" min="0" value="${S().min||0}"><label>Delivery charge (₹)</label><input data-s="fee" type="number" min="0" value="${S().fee||0}"><label>Offer banner (shown on the shop page)</label><input data-s="offer" value="${esc(S().offer)}" placeholder="e.g. Free delivery above ₹500"><label>Free delivery above (₹, 0 = off)</label><input data-s="free" type="number" min="0" value="${S().free||0}"><label>Order cut-off hour for tomorrow (1–23, e.g. 20 = 8 pm, 0 = none)</label><input data-s="cut" type="number" min="0" max="23" value="${S().cut||0}"><label>Delivery areas (one per line: Area = charge)</label><textarea data-s="areas" rows="3" placeholder="Banjara Hills = 30&#10;Madhapur = 40">${esc(S().areas)}</textarea><label>About your farm (shown on the home page)</label><textarea data-s="about" rows="4" placeholder="Tell customers about your farm">${esc(S().about)}</textarea><label>Your WhatsApp number (10 digits)</label><input data-s="wa" inputmode="tel" maxlength="10" value="${esc(S().wa)}" placeholder="98XXXXXXXX"><button id="ss" style="width:100%">Save settings</button></div><h2>🔒 Admin account</h2><div class="card"><div class="mut">Signed in as ${esc(window.fbAuth?fbAuth.email():"")}</div><button id="pr" class="alt" style="width:100%;margin-top:8px">Email me a password reset link</button></div><h2>Items</h2><button id="add" style="width:100%;margin-bottom:6px">➕ Add new item</button>${its.map(i=>`<div class="card"><div class="row"><div class="em">${thumb(i)}</div><div class="grow"><div class="nm">${esc(i.n)}${i.soon?` <span class="badge">Coming soon</span>`:""}</div><div class="mut">${i.t==="f"?"Fruit":"Vegetable"} · per ${esc(i.u)}</div></div><button class="alt sm" data-ed="${i.id}">✏️ Edit</button></div><div class="row" style="margin-top:8px"><span class="mut">₹</span><input style="width:90px;margin:0" type="number" min="0" value="${i.p}" data-pr="${i.id}"><div class="grow"></div><label class="sw"><input type="checkbox" data-so="${i.id}" ${i.out?"":"checked"}><span class="tr"></span><span class="sl">${i.out?"Out of stock":"In stock"}</span></label></div></div>`).join("")}</div><div ${at==="sales"?"":"hidden"}>${salesHtml()}</div><div ${at==="customers"?"":"hidden"}>${custHtml()}</div>`;
+  $("#bk").onclick=()=>{adminMode=false;scr="home";isOwner=false;if(unsubAdm)unsubAdm();unsubAdm=null;fbAuth.out();render()};
+  app.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{at=b.dataset.at;render()});
+  const sdi=$("#sd");if(sdi)sdi.onchange=()=>{sd=sdi.value||sd;render()};app.querySelectorAll("[data-d]").forEach(r=>r.onclick=()=>{sd=r.dataset.d;render()});
+  $("#ss").onclick=()=>{app.querySelectorAll("[data-s]").forEach(i=>{cfg.s=cfg.s||{};cfg.s[i.dataset.s]=i.type==="number"?Number(i.value)||0:i.value.trim()});save()};
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{af=b.dataset.f;render()});
+  app.querySelectorAll("[data-se]").forEach(i=>i.onchange=()=>{cfg.se=cfg.se||{};cfg.se[i.dataset.se]=i.value.trim();save()});
+  
+  app.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{const o=orders.find(x=>x.id===b.dataset.pd);if(o)setOrd(o.id,{paid:!o.paid})});
+  app.querySelectorAll("[data-st]").forEach(s=>s.onchange=()=>{pend[s.dataset.st]=s.value;render()});
+  app.querySelectorAll("[data-sv]").forEach(b=>b.onclick=()=>{const id=b.dataset.sv,v=pend[id];delete pend[id];setOrd(id,{status:v})});
+  app.querySelectorAll("[data-pr]").forEach(i=>i.onchange=()=>{const it=items().find(x=>x.id===i.dataset.pr);if(it)saveProd(it.id,{...pf(it),p:Number(i.value)||0})});
+  $("#xa").onclick=()=>{const n=$("#xn").value.trim(),a=Number($("#xm").value)||0,d=$("#xd").value||sd;if(!n||a<=0){toast("Enter what you spent on and the amount");return}saveExp(n,a,d)};
+  app.querySelectorAll("[data-xd]").forEach(b=>b.onclick=()=>delExp(b.dataset.xd));
+  $("#dl").onclick=async()=>{try{const dl=await claude.use("downloads");if(!dl){toast("Download is not available here");return}await dl.save({filename:"deep-roots-"+sd.slice(0,7)+".csv",data:csvOf(sd.slice(0,7))});toast("Saved ✓",1)}catch(e){toast("Could not download: "+((e&&(e.code||e.message))||"error"))}};
+  
+$("#pr").onclick=async()=>{try{await fbAuth.reset(fbAuth.email());toast("Reset link sent to your email ✓",1)}catch(e){toast("Could not send the link")}};
+  $("#add").onclick=()=>{form={n:"",t:"f",p:"",u:"kg",se:"",soon:false,img:"",id:"",edit:false};render()};
+  app.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{form={...items().find(x=>x.id===b.dataset.ed),edit:true};render()});
+  app.querySelectorAll("[data-so]").forEach(b=>b.onchange=async()=>{const k=b.dataset.so,v=!b.checked;stock[k]=v;render();if(shared){try{const ts=Date.now();await db.doc("shop/stk_"+k+"_"+ts).set({type:"stk",k,out:v,ts});toast("Saved ✓",1)}catch(e){toast("Could not save: "+((e&&(e.code||e.message))||"error"))}}else ls.set("stock",stock)});
+}
+async function save(){if(shared)try{await db.doc("shop/cfg_"+Date.now()).set({type:"cfg",ts:Date.now(),...JSON.parse(JSON.stringify(cfg))});toast("Saved ✓",1)}catch(e){toast("Could not save: "+((e&&(e.code||e.message))||"error"))}else ls.set("cfg",cfg)}
+init();
+</script>
+</body>
+</html>
